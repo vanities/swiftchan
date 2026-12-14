@@ -122,7 +122,7 @@ struct FavoritesView: View {
                 )
             }
         } label: {
-            Image(systemName: "arrow.up.arrow.down")
+            Label("Sort", systemImage: "arrow.up.arrow.down")
         }
     }
 
@@ -156,7 +156,8 @@ struct FavoritesView: View {
                 }
             }
         } label: {
-            Image(systemName: selectedBoard != nil ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+            Label("Filter by Board",
+                  systemImage: selectedBoard != nil ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
         }
     }
 

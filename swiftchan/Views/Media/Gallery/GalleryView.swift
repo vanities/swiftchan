@@ -24,6 +24,7 @@ struct GalleryView: View {
     @State private var isSeeking = false
     @State private var isZoomed = false
     @State private var pagerScrollView: UIScrollView?
+    @State private var pageGeometry = GalleryPageGeometry()
 
     var onMediaChanged: ((Bool) -> Void)?
     var onPageDragChanged: ((CGFloat) -> Void)?
@@ -86,6 +87,8 @@ struct GalleryView: View {
                 mediaView(for: pageIndex)
             }
         )
+        .measuringGalleryPager(into: pageGeometry)
+        .reachingUnderVerticalBar()
         .onChange(of: state.galleryIndex) { _, newValue in
             guard selection != newValue,
                   viewModel.media.indices.contains(newValue) else { return }
@@ -132,6 +135,12 @@ struct GalleryView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGRect.self) { geometry in
+            geometry.frame(in: .global)
+        } action: { safeArea in
+            pageGeometry.safeArea = safeArea
+            debugPrint("🖼️ gallery safeArea=\(safeArea)")
+        }
         .overlay(alignment: .topLeading) { closeButton }
         .overlay(alignment: .topTrailing) {
             if showControls && canShowControls && viewModel.media.indices.contains(selection) {
@@ -210,6 +219,7 @@ struct GalleryView: View {
                 .accessibilityIdentifier(
                     AccessibilityIdentifiers.galleryMediaImage(media.index)
                 )
+                .galleryMediaBox(aspectRatio: media.aspectRatio, in: pageGeometry)
         } else {
             EmptyView()
         }

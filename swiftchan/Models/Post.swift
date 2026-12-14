@@ -37,6 +37,12 @@ extension Post {
         return nil
     }
 
+    /// Width over height of the attached media, when the post reports both.
+    var mediaAspectRatio: CGFloat? {
+        guard let w, let h, w > 0, h > 0 else { return nil }
+        return CGFloat(w) / CGFloat(h)
+    }
+
     func getArchiveMediaUrl(boardId: String, thumbnail: Bool = false) -> URL? {
         let thumb = thumbnail ? "s" : ""
         if let filename = tim,

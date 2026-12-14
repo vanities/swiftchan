@@ -309,9 +309,9 @@ struct ThreadView: View {
                             Button {
                                 showFollowGeneral = true
                             } label: {
-                                Image(systemName: followedGeneral == nil ? "repeat" : "repeat.circle.fill")
+                                Label(followedGeneral == nil ? "Follow This General" : "Edit Followed General",
+                                      systemImage: followedGeneral == nil ? "repeat" : "repeat.circle.fill")
                             }
-                            .accessibilityLabel(followedGeneral == nil ? "Follow this general" : "Edit followed general")
                             .accessibilityIdentifier("Follow This General")
                         }
                     }
@@ -319,26 +319,27 @@ struct ThreadView: View {
                         Button {
                             toggleFavorite()
                         } label: {
-                            Image(systemName: isFavorited ? "heart.fill" : "heart")
+                            Label(isFavorited ? "Remove Saved Thread" : "Save Thread",
+                                  systemImage: isFavorited ? "heart.fill" : "heart")
                                 .foregroundColor(isFavorited ? .red : .primary)
                         }
-                        .accessibilityLabel(isFavorited ? "Remove Saved Thread" : "Save Thread")
                         .accessibilityIdentifier("Toggle Thread Favorite")
                     }
                     ToolbarItem(id: "toolbar-item-archive", placement: .navigationBarTrailing) {
                         if viewModel.isArchived {
-                            Image(systemName: "archivebox.fill")
+                            Label("Archived", systemImage: "archivebox.fill")
+                                .labelStyle(.iconOnly)
                                 .foregroundColor(.orange)
                         }
                     }
                     ToolbarItem(id: "toolbar-item-1", placement: ToolbarItemPlacement.navigationBarTrailing) {
                         if viewModel.isArchived, let archiveUrl = viewModel.archiveUrl {
                             ShareLink(item: archiveUrl) {
-                                Image(systemName: "square.and.arrow.up")
+                                Label("Share", systemImage: "square.and.arrow.up")
                             }
                         } else {
                             ShareLink(item: viewModel.url) {
-                                Image(systemName: "square.and.arrow.up")
+                                Label("Share", systemImage: "square.and.arrow.up")
                             }
                         }
                     }

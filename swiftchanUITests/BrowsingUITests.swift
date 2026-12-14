@@ -420,6 +420,56 @@ final class BrowsingUITests: XCTestCase {
         XCTAssertFalse(close.exists)
     }
 
+    func testClosedDuoGalleryUsesTheStripBesideTheCamera() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["DUO_CLOSED_GALLERY"] == "1",
+                          "Run on a closed Duo with TEST_RUNNER_DUO_CLOSED_GALLERY=1.")
+        let app = launchThreadFixture(extraArguments: ["--ui-media-fixture", "--ui-portrait-media-fixture", "-showGalleryPreview", "NO"])
+        openFixtureThread(in: app)
+        app.tapThumbnailMedia(0)
+        XCTAssertTrue(app.buttons["Close gallery"].waitForExistence(timeout: 10))
+        let display = app.windows.firstMatch.frame
+        // The closed Duo's camera as the outer display reports it (iOS 27.2), the same rectangle
+        // GalleryMediaBoxTests lays out around.
+        let camera = CGRect(x: 399.67, y: 29.33, width: 37, height: 37)
+        let landscape = app.galleryMediaImage(0).frame
+        XCTAssertEqual(landscape.width, display.width, accuracy: 1, "Landscape media spans the display, strip included")
+        XCTAssertGreaterThanOrEqual(landscape.minY, camera.maxY, "Landscape media sits below the camera")
+        app.galleryMediaImage(0).swipeUp()
+        XCTAssertTrue(app.galleryMediaImage(1).waitForExistence(timeout: 10))
+        let portrait = app.galleryMediaImage(1).frame
+        XCTAssertEqual(portrait.midX, display.midX, accuracy: 1, "Portrait media is centered on the display, not on the safe area")
+        XCTAssertGreaterThanOrEqual(portrait.minY, camera.maxY, "Portrait media starts below the camera")
+        app.galleryMediaImage(1).swipeUp()
+        XCTAssertTrue(app.galleryMediaImage(2).waitForExistence(timeout: 10))
+        let tall = app.galleryMediaImage(2).frame
+        XCTAssertLessThanOrEqual(tall.maxX, camera.minX, "Tall media stays in the safe area, beside the camera")
+        XCTAssertLessThan(tall.width, portrait.width)
+        attachScreenshot("Closed Duo Gallery Tall Media")
+        print("DUO_CLOSED_GALLERY: display=\(display) landscape=\(landscape) portrait=\(portrait) tall=\(tall)")
+    }
+
+    func testClosedDuoVideoControlsStayInTheSafeArea() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["DUO_CLOSED_GALLERY"] == "1",
+                          "Run on a closed Duo with TEST_RUNNER_DUO_CLOSED_GALLERY=1.")
+        let app = launchThreadFixture(extraArguments: ["--ui-media-fixture", "--ui-video-media-fixture", "-showGalleryPreview", "NO"])
+        openFixtureThread(in: app)
+        app.tapThumbnailMedia(2)
+        XCTAssertTrue(app.buttons["Close gallery"].waitForExistence(timeout: 10))
+        let video = app.descendants(matching: .any)["2 Gallery Media Image"].firstMatch
+        XCTAssertTrue(video.waitForExistence(timeout: 10))
+        let display = app.windows.firstMatch.frame
+        XCTAssertEqual(video.frame.width, display.width, accuracy: 1, "The picture spans the display, strip included")
+        video.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.4)).tap()
+        let scrubber = app.sliders.firstMatch
+        XCTAssertTrue(scrubber.waitForExistence(timeout: 5))
+        // A closed Duo's safe area stops 84 pt short of the display's trailing edge (iOS 27.2).
+        let safeAreaEnd = display.maxX - 84
+        XCTAssertLessThanOrEqual(scrubber.frame.maxX, safeAreaEnd, "The scrubber stays in the safe area")
+        XCTAssertGreaterThan(scrubber.frame.width, 100, "and keeps a usable length")
+        attachScreenshot("Closed Duo Gallery Video Controls")
+        print("DUO_CLOSED_GALLERY_VIDEO: display=\(display) video=\(video.frame) scrubber=\(scrubber.frame)")
+    }
+
     func testCopyQuoteUsesTheSelectedPostAndKeepsReadingPosition() {
         let app = launchThreadFixture()
         openFixtureThread(in: app, anchor: "#p105")

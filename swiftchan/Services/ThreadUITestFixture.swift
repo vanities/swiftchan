@@ -21,16 +21,17 @@
                 if arguments.contains("--ui-media-fixture"),
                    number < id + 3 || (arguments.contains("--ui-quote-fixture") && number == 104) {
                     let timestamp = 9_000_000_000 + number
+                    let size = mediaSize(index: number - id, arguments: arguments)
                     post["tim"] = timestamp
                     post["filename"] = "collection-study-\(number - id + 1)"
                     let isVideo = arguments.contains("--ui-video-media-fixture") && number == id + 2
                     post["ext"] = isVideo ? ".webm" : ".png"
-                    post["w"] = 1200
-                    post["h"] = 900
-                    post["tn_w"] = 250
-                    post["tn_h"] = 188
+                    post["w"] = Int(size.width)
+                    post["h"] = Int(size.height)
+                    post["tn_w"] = Int((size.width * 250 / max(size.width, size.height)).rounded())
+                    post["tn_h"] = Int((size.height * 250 / max(size.width, size.height)).rounded())
                     post["fsize"] = 100_000
-                    seedMedia(timestamp: timestamp, index: number - id)
+                    seedMedia(timestamp: timestamp, index: number - id, size: size)
                     if isVideo { seedVideo(timestamp: timestamp) }
                 }
                 if arguments.contains("--ui-quote-fixture"), (103...105).contains(number) {
@@ -41,15 +42,25 @@
             return try JSONDecoder().decode(ChanThread.self, from: JSONSerialization.data(withJSONObject: ["posts": posts]))
         }
 
+        static let landscapeMediaSize = CGSize(width: 1200, height: 900)
+
+        /// Landscape, unless a test asks for the portrait shapes that would reach a closed iPhone Duo's camera.
+        private static func mediaSize(index: Int, arguments: [String]) -> CGSize {
+            guard arguments.contains("--ui-portrait-media-fixture") else { return landscapeMediaSize }
+            return [landscapeMediaSize, CGSize(width: 900, height: 1200), CGSize(width: 900, height: 1600)][index % 3]
+        }
+
         /// Invented local artwork keeps gallery tests independent of live posts.
-        private static func seedMedia(timestamp: Int, index: Int) {
+        private static func seedMedia(timestamp: Int, index: Int, size: CGSize = landscapeMediaSize) {
             let format = UIGraphicsImageRendererFormat()
             format.scale = 1
-            let image = UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 900), format: format).image { renderer in
+            let image = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
                 let context = renderer.cgContext
                 let backgrounds: [UIColor] = [.systemIndigo, .systemTeal, .systemBrown]
                 backgrounds[index % backgrounds.count].setFill()
-                context.fill(CGRect(x: 0, y: 0, width: 1200, height: 900))
+                context.fill(CGRect(origin: .zero, size: size))
+                // The artwork is laid out for the landscape size; other shapes only need to show their edges.
+                context.scaleBy(x: size.width / landscapeMediaSize.width, y: size.width / landscapeMediaSize.width)
                 for coin in 0..<3 {
                     let rect = CGRect(x: 150 + coin * 310, y: 240 + (coin % 2) * 80, width: 260, height: 260)
                     context.setShadow(offset: CGSize(width: 8, height: 12), blur: 20, color: UIColor.black.withAlphaComponent(0.3).cgColor)

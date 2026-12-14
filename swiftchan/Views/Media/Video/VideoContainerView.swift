@@ -27,6 +27,7 @@ struct VideoContainerView: View {
     @State private var isPlaying = false
     @State private var isSeeking = false
     @State private var lifecycle = PlaybackLifecycle()
+    @Environment(\.mediaControlInsets) private var controlInsets
 
     enum DownloadState {
         case idle
@@ -89,6 +90,7 @@ struct VideoContainerView: View {
                         onSeekChanged?(seeking)
                     }
                 )
+                .padding(controlInsets)
                 .opacity(showControls ? 1 : 0)
             }
 

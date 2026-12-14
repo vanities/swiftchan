@@ -18,13 +18,16 @@ struct Media {
     let format: Format
     var url: URL
     let thumbnailUrl: URL
+    /// Width over height, when the post reports the media's size.
+    let aspectRatio: CGFloat?
     var isSelected: Bool = false
 
-    init(index: Int, url: URL, thumbnailUrl: URL) {
+    init(index: Int, url: URL, thumbnailUrl: URL, aspectRatio: CGFloat? = nil) {
         self.index = index
         self.id = url
         self.url = url
         self.thumbnailUrl = thumbnailUrl
+        self.aspectRatio = aspectRatio
         self.format = Media.detect(url: url)
     }
 
@@ -51,6 +54,7 @@ extension Media: Equatable {
         lhs.id == rhs.id &&
         lhs.url == rhs.url &&
         lhs.thumbnailUrl == rhs.thumbnailUrl &&
+        lhs.aspectRatio == rhs.aspectRatio &&
         lhs.isSelected == rhs.isSelected
     }
 }

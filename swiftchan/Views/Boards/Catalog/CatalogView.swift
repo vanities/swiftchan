@@ -89,10 +89,9 @@ struct CatalogView: View {
             }
             .navigationBarTitle(boardName)
             .navigationBarTitleDisplayMode(.automatic)
-            .navigationBarItems(
-                trailing: settingsButton
-
-            )
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { settingsButton }
+            }
             .searchable(text: $catalogViewModel.searchText, isPresented: $isSearching)
             .onChange(of: catalogViewModel.searchText) { _, _ in
                 catalogViewModel.updateSearchResults()
@@ -223,8 +222,10 @@ struct CatalogView: View {
 
             }
         }, label: {
-            Image(systemName: "ellipsis")
+            // Not an ellipsis: iPhone Duo's vertical bar uses that symbol for its own overflow menu.
+            Label("Board Options", systemImage: "slider.horizontal.3")
         })
+        .accessibilityIdentifier("Board Options")
     }
 
     struct Constants {

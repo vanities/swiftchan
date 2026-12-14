@@ -218,6 +218,7 @@ final class ThreadViewModel {
         updateProgress(50, message: "Processing posts...")
         var mediaURLs: [URL] = []
         var thumbnailURLs: [URL] = []
+        var aspectRatios: [CGFloat?] = []
         var mapping: [Int: Int] = [:]
         var postReplies: [Int: [String]] = [:]
         for (index, content) in contents.enumerated() {
@@ -225,6 +226,7 @@ final class ThreadViewModel {
                 mapping[index] = mediaURLs.count
                 mediaURLs.append(mediaURL)
                 thumbnailURLs.append(thumbnailURL)
+                aspectRatios.append(content.post.mediaAspectRatio)
             }
             if let comment = content.post.com {
                 postReplies[index] = CommentParser.extractReplyIds(from: comment)
@@ -237,7 +239,7 @@ final class ThreadViewModel {
         commentCache.removeAll()
         replies = FourchanService.getReplies(postReplies: postReplies, posts: posts)
         buildPostIdIndex()
-        setMedia(mediaUrls: mediaURLs, thumbnailMediaUrls: thumbnailURLs)
+        setMedia(mediaUrls: mediaURLs, thumbnailMediaUrls: thumbnailURLs, aspectRatios: aspectRatios)
         isArchived = archived
         isFromArchive = fromArchive
         errorType = .generic
@@ -289,14 +291,15 @@ final class ThreadViewModel {
         progressText = message
     }
 
-    private func getMedia(mediaUrls: [URL], thumbnailMediaUrls: [URL]) -> [Media] {
+    private func getMedia(mediaUrls: [URL], thumbnailMediaUrls: [URL], aspectRatios: [CGFloat?]) -> [Media] {
         var mediaList = [Media]()
         var index = 0
         for (mediaUrl, thumbnailMediaUrl) in zip(mediaUrls, thumbnailMediaUrls) {
-            var media = Media(index: index, url: mediaUrl, thumbnailUrl: thumbnailMediaUrl)
+            let aspectRatio = aspectRatios.indices.contains(index) ? aspectRatios[index] : nil
+            var media = Media(index: index, url: mediaUrl, thumbnailUrl: thumbnailMediaUrl, aspectRatio: aspectRatio)
             if media.format == .webm || media.format == .mp4 {
                 if let cacheUrl = CacheManager.shared.getCacheValue(media.url) {
-                    media = Media(index: index, url: cacheUrl, thumbnailUrl: thumbnailMediaUrl)
+                    media = Media(index: index, url: cacheUrl, thumbnailUrl: thumbnailMediaUrl, aspectRatio: aspectRatio)
                 }
             }
 
@@ -306,8 +309,8 @@ final class ThreadViewModel {
         return mediaList
     }
 
-    func setMedia(mediaUrls: [URL], thumbnailMediaUrls: [URL]) {
-        media = getMedia(mediaUrls: mediaUrls, thumbnailMediaUrls: thumbnailMediaUrls)
+    func setMedia(mediaUrls: [URL], thumbnailMediaUrls: [URL], aspectRatios: [CGFloat?] = []) {
+        media = getMedia(mediaUrls: mediaUrls, thumbnailMediaUrls: thumbnailMediaUrls, aspectRatios: aspectRatios)
     }
 
     func prefetch(currentIndex: Int = 0) {
