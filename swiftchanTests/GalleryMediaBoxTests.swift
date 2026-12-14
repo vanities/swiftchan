@@ -93,6 +93,31 @@ final class GalleryMediaBoxTests: XCTestCase {
         XCTAssertNil(geometry.mediaBox(aspectRatio: nil))
     }
 
+    func testControlsOverMediaStayOutOfTheStripThePictureUses() {
+        let geometry = GalleryPageGeometry()
+        XCTAssertEqual(geometry.mediaOverhang(aspectRatio: 16.0 / 9.0), .zero, "nothing is measured yet")
+        geometry.pager = bounds
+        geometry.safeArea = safeArea
+        geometry.occlusions = [camera, strip]
+        let besideTheStrip = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 84)
+        XCTAssertEqual(geometry.mediaOverhang(aspectRatio: 16.0 / 9.0), besideTheStrip, "a wide video fills the page")
+        XCTAssertEqual(geometry.mediaOverhang(aspectRatio: 3.0 / 4.0), besideTheStrip, "a portrait one uses the width below the camera")
+        XCTAssertEqual(geometry.mediaOverhang(aspectRatio: 9.0 / 16.0), .zero, "a tall one is already in the safe area")
+        XCTAssertEqual(geometry.mediaOverhang(aspectRatio: nil), .zero)
+
+        // The strip on the other side.
+        geometry.safeArea = CGRect(x: 84, y: 0, width: 382, height: 644)
+        geometry.occlusions = [CGRect(x: 29.33, y: 29.33, width: 37, height: 37), CGRect(x: 0, y: 0, width: 84, height: 82)]
+        XCTAssertEqual(geometry.mediaOverhang(aspectRatio: 16.0 / 9.0), UIEdgeInsets(top: 0, left: 84, bottom: 0, right: 0))
+
+        // An ordinary iPhone: the pager is the safe area, so controls are where they were.
+        geometry.pager = CGRect(x: 0, y: 62, width: 402, height: 778)
+        geometry.safeArea = geometry.pager
+        geometry.occlusions = nil
+        XCTAssertEqual(geometry.mediaOverhang(aspectRatio: 16.0 / 9.0), .zero)
+        XCTAssertEqual(geometry.mediaOverhang(aspectRatio: nil), .zero)
+    }
+
     func testThreadMediaCarriesTheShapeThePostReports() async throws {
         let posts = #"[{"no":1,"tim":1700000000001,"ext":".jpg","w":900,"h":1200},{"no":2,"tim":1700000000002,"ext":".png"},{"no":3,"tim":1700000000003,"ext":".jpg","w":1600,"h":0}]"#
         let response = try JSONDecoder().decode(ChanThread.self, from: Data("{\"posts\":\(posts)}".utf8))

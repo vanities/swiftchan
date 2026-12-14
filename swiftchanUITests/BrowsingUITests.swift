@@ -448,6 +448,28 @@ final class BrowsingUITests: XCTestCase {
         print("DUO_CLOSED_GALLERY: display=\(display) landscape=\(landscape) portrait=\(portrait) tall=\(tall)")
     }
 
+    func testClosedDuoVideoControlsStayInTheSafeArea() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["DUO_CLOSED_GALLERY"] == "1",
+                          "Run on a closed Duo with TEST_RUNNER_DUO_CLOSED_GALLERY=1.")
+        let app = launchThreadFixture(extraArguments: ["--ui-media-fixture", "--ui-video-media-fixture", "-showGalleryPreview", "NO"])
+        openFixtureThread(in: app)
+        app.tapThumbnailMedia(2)
+        XCTAssertTrue(app.buttons["Close gallery"].waitForExistence(timeout: 10))
+        let video = app.descendants(matching: .any)["2 Gallery Media Image"].firstMatch
+        XCTAssertTrue(video.waitForExistence(timeout: 10))
+        let display = app.windows.firstMatch.frame
+        XCTAssertEqual(video.frame.width, display.width, accuracy: 1, "The picture spans the display, strip included")
+        video.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.4)).tap()
+        let scrubber = app.sliders.firstMatch
+        XCTAssertTrue(scrubber.waitForExistence(timeout: 5))
+        // A closed Duo's safe area stops 84 pt short of the display's trailing edge (iOS 27.2).
+        let safeAreaEnd = display.maxX - 84
+        XCTAssertLessThanOrEqual(scrubber.frame.maxX, safeAreaEnd, "The scrubber stays in the safe area")
+        XCTAssertGreaterThan(scrubber.frame.width, 100, "and keeps a usable length")
+        attachScreenshot("Closed Duo Gallery Video Controls")
+        print("DUO_CLOSED_GALLERY_VIDEO: display=\(display) video=\(video.frame) scrubber=\(scrubber.frame)")
+    }
+
     func testCopyQuoteUsesTheSelectedPostAndKeepsReadingPosition() {
         let app = launchThreadFixture()
         openFixtureThread(in: app, anchor: "#p105")

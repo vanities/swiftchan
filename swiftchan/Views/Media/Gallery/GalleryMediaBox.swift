@@ -52,6 +52,12 @@ enum GalleryMediaBox {
         return CGRect(x: bounds.minX, y: top, width: bounds.width, height: max(0, bottom - top))
     }
 
+    /// How far `box` reaches past `safeArea` on each side, by the display's own left and right.
+    static func overhang(of box: CGRect, past safeArea: CGRect) -> UIEdgeInsets {
+        UIEdgeInsets(top: max(0, safeArea.minY - box.minY), left: max(0, safeArea.minX - box.minX),
+                     bottom: max(0, box.maxY - safeArea.maxY), right: max(0, box.maxX - safeArea.maxX))
+    }
+
     private static func isClear(_ rect: CGRect, of occlusions: [CGRect]) -> Bool {
         !occlusions.contains { $0.intersects(rect) }
     }
@@ -82,6 +88,21 @@ final class GalleryPageGeometry {
         let box = GalleryMediaBox.frame(in: bounds, safeArea: safeArea, occlusions: occlusions, aspectRatio: aspectRatio)
         return box == bounds ? nil : box
     }
+
+    /// How far a page's media reaches past the safe area on each side. Only the picture uses that
+    /// space: controls drawn over the media, such as a video's transport bar, stay this far in.
+    func mediaOverhang(aspectRatio: CGFloat?) -> UIEdgeInsets {
+        guard !pager.isEmpty, !safeArea.isEmpty else { return .zero }
+        let bounds = CGRect(origin: .zero, size: pager.size)
+        let safeArea = safeArea.offsetBy(dx: -pager.minX, dy: -pager.minY).intersection(bounds)
+        return GalleryMediaBox.overhang(of: mediaBox(aspectRatio: aspectRatio) ?? bounds, past: safeArea)
+    }
+}
+
+extension EnvironmentValues {
+    /// How far controls drawn over a gallery page's media stay in from its edges, so they keep to
+    /// the safe area while the picture reaches past it. Zero wherever the media is inside the safe area.
+    @Entry var mediaControlInsets = EdgeInsets()
 }
 
 extension View {
@@ -139,10 +160,16 @@ private extension GeometryProxy {
 private struct GalleryMediaBoxLayout: ViewModifier {
     let aspectRatio: CGFloat?
     let page: GalleryPageGeometry
+    @Environment(\.layoutDirection) private var layoutDirection
 
     func body(content: Content) -> some View {
         let box = page.mediaBox(aspectRatio: aspectRatio)
+        let overhang = page.mediaOverhang(aspectRatio: aspectRatio)
+        let rightToLeft = layoutDirection == .rightToLeft
         content
+            .environment(\.mediaControlInsets,
+                         EdgeInsets(top: overhang.top, leading: rightToLeft ? overhang.right : overhang.left,
+                                    bottom: overhang.bottom, trailing: rightToLeft ? overhang.left : overhang.right))
             .frame(width: box?.width, height: box?.height)
             .offset(x: box.map { $0.midX - page.pager.width / 2 } ?? 0,
                     y: box.map { $0.midY - page.pager.height / 2 } ?? 0)
