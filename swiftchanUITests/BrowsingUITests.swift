@@ -428,17 +428,21 @@ final class BrowsingUITests: XCTestCase {
         app.tapThumbnailMedia(0)
         XCTAssertTrue(app.buttons["Close gallery"].waitForExistence(timeout: 10))
         let display = app.windows.firstMatch.frame
+        // The closed Duo's camera as the outer display reports it (iOS 27.2), the same rectangle
+        // GalleryMediaBoxTests lays out around.
+        let camera = CGRect(x: 399.67, y: 29.33, width: 37, height: 37)
         let landscape = app.galleryMediaImage(0).frame
         XCTAssertEqual(landscape.width, display.width, accuracy: 1, "Landscape media spans the display, strip included")
+        XCTAssertGreaterThanOrEqual(landscape.minY, camera.maxY, "Landscape media sits below the camera")
         app.galleryMediaImage(0).swipeUp()
         XCTAssertTrue(app.galleryMediaImage(1).waitForExistence(timeout: 10))
         let portrait = app.galleryMediaImage(1).frame
         XCTAssertEqual(portrait.midX, display.midX, accuracy: 1, "Portrait media is centered on the display, not on the safe area")
-        XCTAssertGreaterThan(portrait.minY, display.minY + 1, "Portrait media starts below the camera")
+        XCTAssertGreaterThanOrEqual(portrait.minY, camera.maxY, "Portrait media starts below the camera")
         app.galleryMediaImage(1).swipeUp()
         XCTAssertTrue(app.galleryMediaImage(2).waitForExistence(timeout: 10))
         let tall = app.galleryMediaImage(2).frame
-        XCTAssertLessThan(tall.midX, display.midX - 1, "Tall media stays in the safe area, beside the camera")
+        XCTAssertLessThanOrEqual(tall.maxX, camera.minX, "Tall media stays in the safe area, beside the camera")
         XCTAssertLessThan(tall.width, portrait.width)
         attachScreenshot("Closed Duo Gallery Tall Media")
         print("DUO_CLOSED_GALLERY: display=\(display) landscape=\(landscape) portrait=\(portrait) tall=\(tall)")
