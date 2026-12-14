@@ -207,6 +207,10 @@ private final class IndexedHostingController<Content: View>: UIHostingController
         self.index = index
         super.init(rootView: rootView)
         view.backgroundColor = .clear
+        // A page fills the pager, and the pager's owner decides whether that stays inside the
+        // safe area. A page that applied the safe area again would center its content in the
+        // safe area instead of in the pager wherever the two differ.
+        safeAreaRegions = []
     }
 
     @MainActor @objc required dynamic init?(coder aDecoder: NSCoder) {
