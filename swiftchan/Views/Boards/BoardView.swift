@@ -54,7 +54,7 @@ struct BoardView: View {
     struct DrawingConstants {
         static let titleFont = Font.system(size: 17, weight: .bold, design: .monospaced)
         static let descriptionFont = Font.system(size: 15, weight: .regular, design: .rounded)
-        static let chevronClearance: CGFloat = 28
+        static let chevronClearance: CGFloat = 24
     }
 }
 
