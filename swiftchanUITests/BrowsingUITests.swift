@@ -112,7 +112,9 @@ final class BrowsingUITests: XCTestCase {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["DUO_CAPTURE"] == "1"
                           && ProcessInfo.processInfo.environment["DUO_FLAT"] == "1",
                           "Run on a fully open Duo, where the fold is flat.")
-        let app = launchThreadFixture(extraArguments: ["--ui-media-fixture", "--ui-catalog-grid-fixture"])
+        // A favorite board moves to its own section, which would split the first row checked below.
+        // Quoted, because the argument is read as a property list and a bare [] does not override the saved value.
+        let app = launchThreadFixture(extraArguments: ["--ui-media-fixture", "--ui-catalog-grid-fixture", "-favoriteBoards", "\"[]\""])
         // The board identifier lands on a row's texts; the row itself is the button with their label.
         let boards = ["3 - 3DCG", "a - Anime & Manga", "adv - Advice"].map {
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", $0)).firstMatch
