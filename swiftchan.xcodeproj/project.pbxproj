@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		F1000002F1F1000100000002 /* GalleryMediaBoxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000002F1F1000100000001 /* GalleryMediaBoxTests.swift */; };
+		F1000004F1F1000100000002 /* FoldLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000004F1F1000100000001 /* FoldLayoutTests.swift */; };
 		DA000003DDDD000100000002 /* ReverseImageSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA000003DDDD000100000001 /* ReverseImageSearchTests.swift */; };
 		DA000002DDDD000100000002 /* ReverseImageSearchMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA000002DDDD000100000001 /* ReverseImageSearchMenu.swift */; };
 		DA000001DDDD000100000002 /* ReverseImageSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA000001DDDD000100000001 /* ReverseImageSearch.swift */; };
@@ -117,6 +118,7 @@
 		95DBF2082712550C00356D8F /* AnimatedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95DBF2072712550C00356D8F /* AnimatedImage.swift */; };
 		95E4A06D26BB7A08007B1A38 /* XCUIApplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95E4A06C26BB7A08007B1A38 /* XCUIApplication.swift */; };
 		F1000001F1F1000100000002 /* GalleryMediaBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001F1F1000100000001 /* GalleryMediaBox.swift */; };
+		F1000003F1F1000100000002 /* FoldLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000003F1F1000100000001 /* FoldLayout.swift */; };
 		95F0A1F6295B123400ABCDEF /* VerticalPagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F0A1F5295B123400ABCDEF /* VerticalPagerView.swift */; };
 		95F5D75F295760DD00DD561B /* Snow.sks in Resources */ = {isa = PBXBuildFile; fileRef = 95F5D75D295760DD00DD561B /* Snow.sks */; };
 		95F5D760295760DD00DD561B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 95F5D75E295760DD00DD561B /* Assets.xcassets */; };
@@ -167,6 +169,7 @@
 
 /* Begin PBXFileReference section */
 		F1000002F1F1000100000001 /* GalleryMediaBoxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryMediaBoxTests.swift; sourceTree = "<group>"; };
+		F1000004F1F1000100000001 /* FoldLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoldLayoutTests.swift; sourceTree = "<group>"; };
 		DA000003DDDD000100000001 /* ReverseImageSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReverseImageSearchTests.swift; sourceTree = "<group>"; };
 		DA000002DDDD000100000001 /* ReverseImageSearchMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReverseImageSearchMenu.swift; sourceTree = "<group>"; };
 		DA000001DDDD000100000001 /* ReverseImageSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReverseImageSearch.swift; sourceTree = "<group>"; };
@@ -274,6 +277,7 @@
 		95DBF2072712550C00356D8F /* AnimatedImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedImage.swift; sourceTree = "<group>"; };
 		95E4A06C26BB7A08007B1A38 /* XCUIApplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XCUIApplication.swift; sourceTree = "<group>"; };
 		F1000001F1F1000100000001 /* GalleryMediaBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryMediaBox.swift; sourceTree = "<group>"; };
+		F1000003F1F1000100000001 /* FoldLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoldLayout.swift; sourceTree = "<group>"; };
 		95F0A1F5295B123400ABCDEF /* VerticalPagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerticalPagerView.swift; sourceTree = "<group>"; };
 		95F5D75D295760DD00DD561B /* Snow.sks */ = {isa = PBXFileReference; lastKnownFileType = file.sks; path = Snow.sks; sourceTree = "<group>"; };
 		95F5D75E295760DD00DD561B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -443,6 +447,7 @@
 			isa = PBXGroup;
 			children = (
 				F1000002F1F1000100000001 /* GalleryMediaBoxTests.swift */,
+				F1000004F1F1000100000001 /* FoldLayoutTests.swift */,
 				DA000003DDDD000100000001 /* ReverseImageSearchTests.swift */,
 				AF000003AAAA000100000001 /* SavedReplyTests.swift */,
 				BF000004EEEE000100000001 /* FavoritesBackupTests.swift */,
@@ -603,6 +608,7 @@
 			isa = PBXGroup;
 			children = (
 				955AF3B32E494B8A002CFB99 /* FilterChip.swift */,
+				F1000003F1F1000100000001 /* FoldLayout.swift */,
 				955AF3B42E494B8A002CFB99 /* RefreshProgressBar.swift */,
 				954FB5822730BDF0009CC52F /* RoundedCorners.swift */,
 				95C01FEA27389037000D64B1 /* Toast.swift */,
@@ -882,6 +888,7 @@
 				95CFC2FA2734B66E0053D62A /* Media.swift in Sources */,
 				95A94EFC2554F8D1001D155E /* GalleryView.swift in Sources */,
 				F1000001F1F1000100000002 /* GalleryMediaBox.swift in Sources */,
+				F1000003F1F1000100000002 /* FoldLayout.swift in Sources */,
 				95F0A1F6295B123400ABCDEF /* VerticalPagerView.swift in Sources */,
 				95C8B7662DFB0F930005CB93 /* ThreadDestination.swift in Sources */,
 				9574CE07255E34E8000C99B6 /* CatalogViewModel.swift in Sources */,
@@ -934,6 +941,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F1000002F1F1000100000002 /* GalleryMediaBoxTests.swift in Sources */,
+				F1000004F1F1000100000002 /* FoldLayoutTests.swift in Sources */,
 				DA000003DDDD000100000002 /* ReverseImageSearchTests.swift in Sources */,
 				AF000003AAAA000100000002 /* SavedReplyTests.swift in Sources */,
 				BF000004EEEE000100000002 /* FavoritesBackupTests.swift in Sources */,

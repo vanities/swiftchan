@@ -108,6 +108,38 @@ final class BrowsingUITests: XCTestCase {
         assertFullScreenThread(in: app, postID: 200)
     }
 
+    func testFlatDuoPairsBoardsAndShowsFourCatalogCards() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["DUO_CAPTURE"] == "1"
+                          && ProcessInfo.processInfo.environment["DUO_FLAT"] == "1",
+                          "Run on a fully open Duo, where the fold is flat.")
+        // A favorite board moves to its own section, which would split the first row checked below.
+        // Quoted, because the argument is read as a property list and a bare [] does not override the saved value.
+        let app = launchThreadFixture(extraArguments: ["--ui-media-fixture", "--ui-catalog-grid-fixture", "-favoriteBoards", "\"[]\""])
+        // The board identifier lands on a row's texts; the row itself is the button with their label.
+        let boards = ["3 - 3DCG", "a - Anime & Manga", "adv - Advice"].map {
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", $0)).firstMatch
+        }
+        XCTAssertTrue(boards[2].waitForExistence(timeout: 10))
+        XCTAssertEqual(boards[0].frame.minY, boards[1].frame.minY, accuracy: 2, "Two boards share a row.")
+        XCTAssertEqual(boards[0].frame.height, boards[1].frame.height, accuracy: 1, "Both take the taller board's height.")
+        XCTAssertGreaterThan(boards[1].frame.minX, boards[0].frame.maxX - 2)
+        XCTAssertGreaterThan(boards[2].frame.minY, boards[0].frame.minY + 10)
+        captureDuo(app, "flat_boards_pairs")
+
+        openGridCatalog(in: app)
+        let cards = [100, 400, 500].map { app.buttons["CatalogThread\($0)"] }
+        XCTAssertTrue(cards[2].waitForExistence(timeout: 10))
+        XCTAssertEqual(cards[0].frame.minY, cards[1].frame.minY, accuracy: 2, "Four cards share a row.")
+        XCTAssertGreaterThan(cards[2].frame.minY, cards[0].frame.minY + 10, "The fifth card starts the next row.")
+        XCTAssertGreaterThanOrEqual(cards[0].frame.width, 200)
+        captureDuo(app, "flat_catalog_four_cards")
+        cards[1].tap()
+        assertFullScreenThread(in: app, postID: 400)
+        returnToCatalog(in: app)
+        XCTAssertEqual(cards[0].frame.minY, cards[1].frame.minY, accuracy: 2, "Still four to a row after Back.")
+        XCTAssertGreaterThan(cards[2].frame.minY, cards[0].frame.minY + 10)
+    }
+
     private func openGridCatalog(in app: XCUIApplication) {
         app.buttons["Open Link Button"].tap()
         let field = app.textFields["Open Link URL"]

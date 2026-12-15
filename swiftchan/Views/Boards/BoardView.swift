@@ -34,7 +34,8 @@ struct BoardView: View {
                 }
             }
             .padding(
-                EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15)
+                // The trailing inset clears the chevron, which is drawn over this stack.
+                EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: DrawingConstants.chevronClearance)
             )
             HStack(alignment: .center) {
                 Spacer()
@@ -53,6 +54,7 @@ struct BoardView: View {
     struct DrawingConstants {
         static let titleFont = Font.system(size: 17, weight: .bold, design: .monospaced)
         static let descriptionFont = Font.system(size: 15, weight: .regular, design: .rounded)
+        static let chevronClearance: CGFloat = 24
     }
 }
 
