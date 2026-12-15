@@ -12,6 +12,7 @@ struct BoardsView: View {
     @AppStorage("showNSFWBoards") private var showNSFWBoards: Bool = false
     @AppStorage("favoriteBoards") private var favoriteBoards: [String] = []
     @Environment(AppState.self) private var appState
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State var boardsViewModel = BoardsViewModel()
 
@@ -19,6 +20,7 @@ struct BoardsView: View {
     @State private var presentedNavigation = NavigationPath()
 
     @State private var showOpenLink = false
+    @State private var foldMemory = FoldLayout.Memory()
 
     var body: some View {
         NavigationStack(path: $presentedNavigation) {
@@ -71,12 +73,26 @@ struct BoardsView: View {
                     if boardsViewModel.state == .initial { await boardsViewModel.load() }
                 }
         case .loaded:
-            ScrollView(.vertical, showsIndicators: true) {
-                LazyVStack(alignment: .leading, spacing: Constants.gridSpacing) {
-                    if searchText.isEmpty {
-                        BoardSection(headerText: Constants.favoritesText, list: boardsViewModel.getFavoriteBoards(favoriteBoards))
+            GeometryReader { geometry in
+                let columns = boardColumns(in: geometry)
+                ScrollView(.vertical, showsIndicators: true) {
+                    LazyVStack(alignment: .leading, spacing: Constants.gridSpacing) {
+                        if searchText.isEmpty {
+                            BoardSection(
+                                headerText: Constants.favoritesText,
+                                list: boardsViewModel.getFavoriteBoards(favoriteBoards),
+                                columns: columns
+                            )
+                        }
+                        BoardSection(
+                            headerText: Constants.allText,
+                            list: boardsViewModel.getFilteredBoards(searchText: searchText),
+                            columns: columns
+                        )
                     }
-                    BoardSection(headerText: Constants.allText, list: boardsViewModel.getFilteredBoards(searchText: searchText))
+                }
+                .onChange(of: columns, initial: true) { _, columns in
+                    debugPrint("[boards:list] columns=\(columns) width=\(Int(geometry.size.width)) live=\(geometry.foldPose.unfolds)")
                 }
             }
             .searchable(text: $searchText)
@@ -88,6 +104,16 @@ struct BoardsView: View {
                 Button("Retry") { Task { await boardsViewModel.load() } }
             }
         }
+    }
+
+    private func boardColumns(in geometry: GeometryProxy) -> BoardSection.Columns {
+        let fold = foldMemory.pose(live: geometry.foldPose, width: geometry.size.width)
+        let count = FoldLayout.boardColumnCount(
+            width: geometry.size.width,
+            unfolds: fold.unfolds,
+            accessibilityTextSize: dynamicTypeSize.isAccessibilitySize
+        )
+        return count == 2 ? .pair(fold.sides) : .single
     }
 
     struct Constants {

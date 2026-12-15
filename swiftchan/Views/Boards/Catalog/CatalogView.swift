@@ -22,6 +22,7 @@ struct CatalogView: View {
     @State var showAddRecurringSheet: Bool = false
 
     @State private var selectedThread: SwiftchanPost?
+    @State private var foldMemory = FoldLayout.Memory()
 
     @State private var scene: SKScene = {
         let s = SnowScene()
@@ -52,8 +53,8 @@ struct CatalogView: View {
                 }
         case .loaded:
             GeometryReader { geometry in
-                let twoColumnGrid = hasActiveDuoDivision(in: geometry)
-                    || (horizontalSizeClass == .compact && !hasDuoDivision(in: geometry))
+                let fold = foldMemory.pose(live: geometry.foldPose, width: geometry.size.width)
+                let twoColumnGrid = fold.isFolded || (horizontalSizeClass == .compact && !fold.unfolds)
                 catalogPosts(filteredPosts, twoColumns: twoColumnGrid)
             }
             .navigationDestination(item: $selectedThread) { post in
@@ -141,45 +142,20 @@ struct CatalogView: View {
         }
     }
 
-    private func hasDuoDivision(in geometry: GeometryProxy) -> Bool {
-#if IPHONE_DUO_LAYOUTS
-        if #available(iOS 27.1, *) {
-            return !geometry.reservedRegions(kind: .division, options: .includeInactive).isEmpty
-        }
-#endif
-        return false
-    }
-
-    private func hasActiveDuoDivision(in geometry: GeometryProxy) -> Bool {
-#if IPHONE_DUO_LAYOUTS
-        if #available(iOS 27.1, *) {
-            return !geometry.reservedRegions(kind: .division).isEmpty
-        }
-#endif
-        return false
-    }
-
-    private func catalogColumns(in geometry: GeometryProxy, twoColumns: Bool) -> [GridItem] {
-#if IPHONE_DUO_LAYOUTS
-        if #available(iOS 27.1, *),
-           let fold = geometry.reservedRegions(kind: .division).first(where: {
-               $0.frame.height > $0.frame.width && $0.frame.minX > 0 && $0.frame.maxX < geometry.size.width
-           }) {
+    private func catalogColumns(width: CGFloat, fold: FoldLayout.Pose, twoColumns: Bool) -> [GridItem] {
+        if let sides = fold.sides {
             // Keep both catalog columns on their usable side of a vertical fold.
-            // The system controls can make those sides different widths.
-            let leadingWidth = max(0, fold.frame.minX - fold.margins.leading)
-            let gap = fold.frame.width + fold.margins.leading + fold.margins.trailing
-            return [GridItem(.fixed(leadingWidth), spacing: gap, alignment: .top),
+            return [GridItem(.fixed(sides.leadingWidth), spacing: sides.gap, alignment: .top),
                     GridItem(.flexible(minimum: 0), spacing: 0, alignment: .top)]
         }
-#endif
-        let count = twoColumns ? 2 : max(2, Int(geometry.size.width / 140))
+        let count = twoColumns ? 2 : FoldLayout.catalogColumnCount(width: width, unfolds: fold.unfolds)
         return Array(repeating: GridItem(.flexible(), spacing: 0, alignment: .top), count: count)
     }
 
     private func catalogPosts(_ posts: [SwiftchanPost], twoColumns: Bool) -> some View {
         GeometryReader { geometry in
-            let columns = catalogColumns(in: geometry, twoColumns: twoColumns)
+            let fold = foldMemory.pose(live: geometry.foldPose, width: geometry.size.width)
+            let columns = catalogColumns(width: geometry.size.width, fold: fold, twoColumns: twoColumns)
             ScrollViewReader { reader in
                 ScrollView(.vertical) {
                     LazyVGrid(columns: columns, alignment: .center, spacing: 0) {
@@ -205,6 +181,9 @@ struct CatalogView: View {
                     }
                 }
                 .accessibilityIdentifier("Catalog Threads")
+                .onChange(of: columns.count, initial: true) { _, count in
+                    debugPrint("[catalog:grid] columns=\(count) width=\(Int(geometry.size.width)) folded=\(fold.isFolded) live=\(geometry.foldPose.unfolds)")
+                }
                 .onChange(of: catalogViewModel.currentSearchResultIndex) { _, _ in
                     if let index = catalogViewModel.getCurrentSearchResultPostIndex(), catalogViewModel.posts.indices.contains(index) {
                         withAnimation { reader.scrollTo(catalogViewModel.posts[index].id, anchor: .center) }
