@@ -12,12 +12,8 @@ final class SeasonalEffectsTests: XCTestCase {
         try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour)))
     }
 
-    func testSeasonalEffectsAreOffUntilTheReaderTurnsThemOn() throws {
-        XCTAssertFalse(SeasonalEffects.enabledByDefault)
-        let name = "SeasonalEffectsTests.\(UUID())"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
-        XCTAssertFalse(defaults.bool(forKey: SeasonalEffects.settingKey), "a fresh install has no stored value")
+    func testSeasonalEffectsAreOnUntilTheReaderTurnsThemOff() {
+        XCTAssertTrue(SeasonalEffects.enabledByDefault)
     }
 
     func testSnowNeedsTheSettingTheSeasonAndMotion() {

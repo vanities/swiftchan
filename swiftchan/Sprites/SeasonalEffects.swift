@@ -7,10 +7,10 @@ import SpriteKit
 import SwiftUI
 
 /// Decorations tied to the calendar: snow and Santa hats at Christmas, party hats on 4chan's
-/// birthday. They are opt-in, so every one checks the setting as well as the date.
+/// birthday. The reader can turn them off, so every one checks the setting as well as the date.
 enum SeasonalEffects {
     static let settingKey = "seasonalEffects"
-    static let enabledByDefault = false
+    static let enabledByDefault = true
 
     static func isChristmas(on date: Date, calendar: Calendar = .current) -> Bool {
         let components = calendar.dateComponents([.month, .day], from: date)
@@ -28,7 +28,7 @@ enum SeasonalEffects {
 }
 
 extension View {
-    /// Snow over this view at Christmas, when the reader has turned Seasonal Effects on.
+    /// Snow over this view at Christmas, unless the reader has turned Seasonal Effects off.
     func seasonalSnow() -> some View {
         modifier(SeasonalSnowModifier())
     }
