@@ -863,10 +863,14 @@ final class BrowsingUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["#100"].isHittable)
     }
 
+    /// The Santa hat hangs over neighboring cards and thumbnails, so from Dec 24 to 26 it changes
+    /// frames and hittability. These checks are about layout and must not depend on the calendar.
+    private static let seasonalEffectsOff = ["-seasonalEffects", "NO"]
+
     private func launchThreadFixture(seedProgress: Bool = false, rememberProgress: Bool = true, extraArguments: [String] = []) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["--ui-testing", "--ui-thread-fixture", "-biometricsEnabled", "NO", "-rememberThreadPositions", rememberProgress ? "YES" : "NO"]
+        app.launchArguments = ["--ui-testing", "--ui-thread-fixture", "-biometricsEnabled", "NO", "-rememberThreadPositions", rememberProgress ? "YES" : "NO"] + Self.seasonalEffectsOff
         if seedProgress { app.launchArguments.append("--ui-reading-seed") }
         app.launchArguments += extraArguments
         app.launch()
@@ -887,7 +891,7 @@ final class BrowsingUITests: XCTestCase {
     private func launchApp() -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["--ui-testing", "-biometricsEnabled", "NO"]
+        app.launchArguments = ["--ui-testing", "-biometricsEnabled", "NO"] + Self.seasonalEffectsOff
         app.launch()
         return app
     }
