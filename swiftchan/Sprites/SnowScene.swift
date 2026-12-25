@@ -34,28 +34,29 @@ final class SnowScene: SKScene {
     }
 
     private static let layers: [Layer] = [
-        Layer(name: "far", texture: SnowTextures.dot, density: 56, size: 5, scaleRange: 0.5,
+        Layer(name: "far", texture: SnowTextures.dot, density: 36, size: 5, scaleRange: 0.5,
               speed: 34, speedRange: 14, alpha: 0.6, alphaRange: 0.3, rotationSpeed: 0,
               gust: 7, sway: 5, swayPeriod: 4.6),
-        Layer(name: "mid", texture: SnowTextures.dot, density: 30, size: 8.5, scaleRange: 0.5,
+        Layer(name: "mid", texture: SnowTextures.dot, density: 19, size: 8.5, scaleRange: 0.5,
               speed: 60, speedRange: 22, alpha: 0.8, alphaRange: 0.2, rotationSpeed: 0,
               gust: 12, sway: 9, swayPeriod: 3.4),
-        Layer(name: "small crystals", texture: SnowTextures.crystal, density: 9, size: 12, scaleRange: 0.4,
+        Layer(name: "small crystals", texture: SnowTextures.crystal, density: 6, size: 12, scaleRange: 0.4,
               speed: 74, speedRange: 22, alpha: 0.8, alphaRange: 0.2, rotationSpeed: -0.35,
               gust: 14, sway: 11, swayPeriod: 3.1),
-        Layer(name: "near", texture: SnowTextures.crystal, density: 6, size: 20, scaleRange: 0.5,
+        Layer(name: "near", texture: SnowTextures.crystal, density: 4, size: 20, scaleRange: 0.5,
               speed: 98, speedRange: 30, alpha: 0.9, alphaRange: 0.1, rotationSpeed: 0.5,
               gust: 18, sway: 14, swayPeriod: 2.8)
     ]
 
     /// Flakes start this far above the top edge, so none pops into view.
     private static let topMargin: CGFloat = 24
-    /// Extra width on each side for flakes that a gust carries in from off screen.
-    private static let sideMargin: CGFloat = 120
+    /// Extra width on each side for flakes that a gust carries in from off screen. A flake keeps
+    /// the sideways speed it was born into, up to about 8 pt/s for half a minute in the far layer.
+    private static let sideMargin: CGFloat = 280
     private static let gustPeriod: TimeInterval = 11
 
     private var emitters: [SKEmitterNode] = []
-    private var sizeAtLastLayout: CGSize = .zero
+    private var sizeAtLastPrefill: CGSize = .zero
 
     /// White flakes vanish on a light page, so a light page gets ice-blue ones.
     var isOnLightBackground = false {
@@ -114,9 +115,12 @@ final class SnowScene: SKScene {
 
     override func didChangeSize(_ oldSize: CGSize) {
         // A rotation or an unfolding Duo exposes a wide empty strip, which would take half a
-        // minute to fill from the top. A small resize keeps the flakes it has.
-        let widthJumped = abs(size.width - sizeAtLastLayout.width) > sizeAtLastLayout.width / 4
-        layoutEmitters(prefill: sizeAtLastLayout == .zero || widthJumped)
+        // minute to fill from the top. A small resize keeps the flakes it has. The comparison is
+        // with the last filled size, so a window dragged wider in small steps still refills.
+        let filled = sizeAtLastPrefill
+        let jumped = abs(size.width - filled.width) > filled.width / 4
+            || abs(size.height - filled.height) > filled.height / 4
+        layoutEmitters(prefill: filled == .zero || jumped)
     }
 
     override func update(_ currentTime: TimeInterval) {
@@ -131,25 +135,28 @@ final class SnowScene: SKScene {
 
     private func layoutEmitters(prefill: Bool) {
         guard !emitters.isEmpty, size.width > 0, size.height > 0 else { return }
-        sizeAtLastLayout = size
-        let widthFactor = size.width / 390
+        if prefill { sizeAtLastPrefill = size }
+        let spawnWidth = size.width + 2 * Self.sideMargin
         var flakeCount: CGFloat = 0
         for (emitter, layer) in zip(emitters, Self.layers) {
             let slowest = layer.speed - layer.speedRange / 2
             let lifetime = (size.height + 2 * Self.topMargin + layer.size) / slowest
             let density = isReduced ? layer.density / 2 : layer.density
             emitter.position = CGPoint(x: size.width / 2, y: size.height + Self.topMargin)
-            emitter.particlePositionRange = CGVector(dx: size.width + 2 * Self.sideMargin, dy: 0)
+            emitter.particlePositionRange = CGVector(dx: spawnWidth, dy: 0)
             emitter.particleLifetime = lifetime
-            emitter.particleBirthRate = density * widthFactor / lifetime
-            flakeCount += density * widthFactor
+            emitter.particleBirthRate = density * spawnWidth / 390 / lifetime
+            flakeCount += density * size.width / 390
             if prefill {
                 // Without this the first screen is empty and the snow walks in from the top.
+                // The gust is zeroed first: held constant for a whole lifetime it would push
+                // every older flake off the side. `update` restores it on the next frame.
+                emitter.xAcceleration = 0
                 emitter.resetSimulation()
                 emitter.advanceSimulationTime(lifetime)
             }
         }
-        Self.log.debug("[snow] layout width=\(Int(self.size.width)) height=\(Int(self.size.height)) flakes=\(Int(flakeCount)) reduced=\(self.isReduced) prefill=\(prefill)")
+        Self.log.debug("[snow] layout width=\(Int(self.size.width)) height=\(Int(self.size.height)) onScreen=\(Int(flakeCount)) reduced=\(self.isReduced) prefill=\(prefill)")
     }
 
     private func applyColor(to emitter: SKEmitterNode) {

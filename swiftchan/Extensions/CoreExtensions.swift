@@ -404,10 +404,11 @@ extension OutputStream {
 extension Date {
     private static nonisolated(unsafe) var _isFourchanBdayCached: Bool?
     private static nonisolated(unsafe) var _isChristmasCached: Bool?
-    private static nonisolated(unsafe) var _cachedDay: Int?
+    private static nonisolated(unsafe) var _cachedDay: Date?
 
-    private static func refreshCacheIfNeeded() {
-        let today = Calendar.current.component(.day, from: Date())
+    private static func refreshCacheIfNeeded(now: Date) {
+        // The whole date, not the day of the month: a result from Nov 25 must not answer for Dec 25.
+        let today = Calendar.current.startOfDay(for: now)
         if _cachedDay != today {
             _cachedDay = today
             _isFourchanBdayCached = nil
@@ -416,17 +417,19 @@ extension Date {
     }
 
     static func isFourchanBday() -> Bool {
-        refreshCacheIfNeeded()
+        let now = Date()
+        refreshCacheIfNeeded(now: now)
         if let cached = _isFourchanBdayCached { return cached }
-        let result = SeasonalEffects.isFourchanBirthday(on: Date())
+        let result = SeasonalEffects.isFourchanBirthday(on: now)
         _isFourchanBdayCached = result
         return result
     }
 
     static func isChristmas() -> Bool {
-        refreshCacheIfNeeded()
+        let now = Date()
+        refreshCacheIfNeeded(now: now)
         if let cached = _isChristmasCached { return cached }
-        let result = SeasonalEffects.isChristmas(on: Date())
+        let result = SeasonalEffects.isChristmas(on: now)
         _isChristmasCached = result
         return result
     }
