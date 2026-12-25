@@ -13,6 +13,7 @@ struct ThumbnailMediaView: View {
     let thumbnailUrl: URL
     @AppStorage("fullImagesForThumbanails") var fullImageForThumbnails = true
     @AppStorage("showGifThumbnails") var showGifThumbnails = true
+    @AppStorage(SeasonalEffects.settingKey) private var seasonalEffects = SeasonalEffects.enabledByDefault
 
     @ViewBuilder
     var body: some View {
@@ -45,13 +46,13 @@ struct ThumbnailMediaView: View {
         }
         .overlay(
                 ZStack {
-                    if Date.isFourchanBday() {
+                    if seasonalEffects && Date.isFourchanBday() {
                         Image("PartyHat")
                             .resizable()
                             .frame(width: 100, height: 100)
                             .offset(x: -25, y: -80)
                     }
-                    if Date.isChristmas() {
+                    if seasonalEffects && Date.isChristmas() {
                         Image("SantaHat")
                             .frame(width: 100, height: 100)
                             .offset(x: -25, y: -80)

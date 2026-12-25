@@ -120,9 +120,9 @@
 		F1000001F1F1000100000002 /* GalleryMediaBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001F1F1000100000001 /* GalleryMediaBox.swift */; };
 		F1000003F1F1000100000002 /* FoldLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000003F1F1000100000001 /* FoldLayout.swift */; };
 		95F0A1F6295B123400ABCDEF /* VerticalPagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F0A1F5295B123400ABCDEF /* VerticalPagerView.swift */; };
-		95F5D75F295760DD00DD561B /* Snow.sks in Resources */ = {isa = PBXBuildFile; fileRef = 95F5D75D295760DD00DD561B /* Snow.sks */; };
-		95F5D760295760DD00DD561B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 95F5D75E295760DD00DD561B /* Assets.xcassets */; };
 		95F5D7622957610600DD561B /* SnowScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F5D7612957610600DD561B /* SnowScene.swift */; };
+		5E450002295760DD00DD561B /* SeasonalEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E450001295760DD00DD561B /* SeasonalEffects.swift */; };
+		5E450004295760DD00DD561B /* SeasonalEffectsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E450003295760DD00DD561B /* SeasonalEffectsTests.swift */; };
 		95F62460255CE64400E9147B /* URLExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F6245F255CE64400E9147B /* URLExamples.swift */; };
 		95F76D8026D8801000F6A92F /* AccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F76D7F26D8801000F6A92F /* AccessibilityIdentifiers.swift */; };
 		95F76D8126D8801000F6A92F /* AccessibilityIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F76D7F26D8801000F6A92F /* AccessibilityIdentifiers.swift */; };
@@ -279,9 +279,9 @@
 		F1000001F1F1000100000001 /* GalleryMediaBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryMediaBox.swift; sourceTree = "<group>"; };
 		F1000003F1F1000100000001 /* FoldLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoldLayout.swift; sourceTree = "<group>"; };
 		95F0A1F5295B123400ABCDEF /* VerticalPagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerticalPagerView.swift; sourceTree = "<group>"; };
-		95F5D75D295760DD00DD561B /* Snow.sks */ = {isa = PBXFileReference; lastKnownFileType = file.sks; path = Snow.sks; sourceTree = "<group>"; };
-		95F5D75E295760DD00DD561B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		95F5D7612957610600DD561B /* SnowScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnowScene.swift; sourceTree = "<group>"; };
+		5E450001295760DD00DD561B /* SeasonalEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonalEffects.swift; sourceTree = "<group>"; };
+		5E450003295760DD00DD561B /* SeasonalEffectsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonalEffectsTests.swift; sourceTree = "<group>"; };
 		95F6245F255CE64400E9147B /* URLExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLExamples.swift; sourceTree = "<group>"; };
 		95F76D7F26D8801000F6A92F /* AccessibilityIdentifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityIdentifiers.swift; sourceTree = "<group>"; };
 		95F76D8226D8830F00F6A92F /* XCUIApplication+Identifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XCUIApplication+Identifiers.swift"; sourceTree = "<group>"; };
@@ -452,6 +452,7 @@
 				AF000003AAAA000100000001 /* SavedReplyTests.swift */,
 				BF000004EEEE000100000001 /* FavoritesBackupTests.swift */,
 				EE000003EEEE000100000001 /* HiddenPostStoreTests.swift */,
+				5E450003295760DD00DD561B /* SeasonalEffectsTests.swift */,
 				DD000004DDDD000100000001 /* ReadingProgressTests.swift */,
 				CC000006CCCC000100000006 /* RecurringFavoriteTests.swift */,
 				CC000002CCCC000100000002 /* DeepLinkerTests.swift */,
@@ -622,9 +623,8 @@
 		95F5D75C295760A600DD561B /* Sprites */ = {
 			isa = PBXGroup;
 			children = (
-				95F5D75D295760DD00DD561B /* Snow.sks */,
-				95F5D75E295760DD00DD561B /* Assets.xcassets */,
 				95F5D7612957610600DD561B /* SnowScene.swift */,
+				5E450001295760DD00DD561B /* SeasonalEffects.swift */,
 			);
 			path = Sprites;
 			sourceTree = "<group>";
@@ -768,9 +768,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				95F5D75F295760DD00DD561B /* Snow.sks in Resources */,
 				95181798254CFB620032616E /* Preview Assets.xcassets in Resources */,
-				95F5D760295760DD00DD561B /* Assets.xcassets in Resources */,
 				95181795254CFB620032616E /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -915,6 +913,7 @@
 				956D9052256B18270000D84C /* Buildable.swift in Sources */,
 				950E3940255CDA3B00A00A74 /* MediaView.swift in Sources */,
 				95F5D7622957610600DD561B /* SnowScene.swift in Sources */,
+				5E450002295760DD00DD561B /* SeasonalEffects.swift in Sources */,
 				950846FC2751E3DA0098DF73 /* DeepLinker.swift in Sources */,
 				955AF3B52E494B8A002CFB99 /* FilterChip.swift in Sources */,
 				955AF3B62E494B8A002CFB99 /* RefreshProgressBar.swift in Sources */,
@@ -946,6 +945,7 @@
 				AF000003AAAA000100000002 /* SavedReplyTests.swift in Sources */,
 				BF000004EEEE000100000002 /* FavoritesBackupTests.swift in Sources */,
 				EE000003EEEE000100000002 /* HiddenPostStoreTests.swift in Sources */,
+				5E450004295760DD00DD561B /* SeasonalEffectsTests.swift in Sources */,
 				DD000004DDDD000100000002 /* ReadingProgressTests.swift in Sources */,
 				CC000005CCCC000100000005 /* RecurringFavoriteTests.swift in Sources */,
 				CC000001CCCC000100000001 /* DeepLinkerTests.swift in Sources */,
