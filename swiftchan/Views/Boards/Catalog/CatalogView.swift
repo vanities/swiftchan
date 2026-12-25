@@ -7,7 +7,6 @@
 
 import SwiftUI
 import FourChan
-import SpriteKit
 
 struct CatalogView: View {
     @AppStorage("hideTabOnBoards") var hideTabOnBoards = false
@@ -23,13 +22,6 @@ struct CatalogView: View {
 
     @State private var selectedThread: SwiftchanPost?
     @State private var foldMemory = FoldLayout.Memory()
-
-    @State private var scene: SKScene = {
-        let s = SnowScene()
-        s.scaleMode = .resizeFill
-        s.backgroundColor = .clear
-        return s
-    }()
 
     init(boardName: String) {
         self.boardName = boardName
@@ -74,14 +66,7 @@ struct CatalogView: View {
                         .background(.regularMaterial)
                 }
             }
-            .overlay {
-                if Date.isChristmas() {
-                    SpriteView(scene: scene, options: [.allowsTransparency])
-                        .ignoresSafeArea()
-                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                        .disabled(true)
-                }
-            }
+            .seasonalSnow()
             .onAppear {
                 catalogViewModel.prefetch()
             }

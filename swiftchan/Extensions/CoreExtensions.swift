@@ -418,8 +418,7 @@ extension Date {
     static func isFourchanBday() -> Bool {
         refreshCacheIfNeeded()
         if let cached = _isFourchanBdayCached { return cached }
-        let components = Calendar.current.dateComponents([.month, .day], from: Date())
-        let result = components.month == 10 && components.day == 1
+        let result = SeasonalEffects.isFourchanBirthday(on: Date())
         _isFourchanBdayCached = result
         return result
     }
@@ -427,8 +426,7 @@ extension Date {
     static func isChristmas() -> Bool {
         refreshCacheIfNeeded()
         if let cached = _isChristmasCached { return cached }
-        let components = Calendar.current.dateComponents([.month, .day], from: Date())
-        let result = components.month == 12 && (components.day == 24 || components.day == 25 || components.day == 26)
+        let result = SeasonalEffects.isChristmas(on: Date())
         _isChristmasCached = result
         return result
     }

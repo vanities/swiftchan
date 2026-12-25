@@ -10,6 +10,7 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage("chanTheme") private var theme = ChanTheme.system
     @AppStorage("compactPosts") private var compactPosts = false
+    @AppStorage(SeasonalEffects.settingKey) private var seasonalEffects = SeasonalEffects.enabledByDefault
     @AppStorage("fullImageForThumbnails") var fullImageForThumbnails = true
     @AppStorage("showGifThumbnails") var showGifThumbnails = true
     @AppStorage("showGalleryPreview") var showGalleryPreview = false
@@ -32,6 +33,11 @@ struct SettingsView: View {
                 Section("Appearance") {
                     Picker("Theme", selection: $theme) { ForEach(ChanTheme.allCases) { Text($0.rawValue).tag($0) } }
                     Toggle("Compact Posts", isOn: $compactPosts)
+                    Toggle(isOn: $seasonalEffects) {
+                        Text("Seasonal Effects")
+                        Text("Snow and Santa hats at Christmas, party hats on 4chan's birthday")
+                    }
+                    .accessibilityIdentifier("Seasonal Effects")
                     NavigationLink("Filters & Highlights") { PostFiltersView() }
                 }
                 Section {

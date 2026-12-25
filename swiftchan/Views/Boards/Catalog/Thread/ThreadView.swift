@@ -8,7 +8,6 @@
 import SwiftUI
 import FourChan
 import Combine
-import SpriteKit
 import SwiftData
 
 struct ThreadView: View {
@@ -43,13 +42,6 @@ struct ThreadView: View {
     @State private var isThreadVisible = false
     @State private var isSearching: Bool = false
     @Namespace private var galleryNamespace
-
-    @State private var scene: SKScene = {
-        let s = SnowScene()
-        s.scaleMode = .resizeFill
-        s.backgroundColor = .clear
-        return s
-    }()
 
     let columns = [GridItem(.flexible(), spacing: 0, alignment: .center)]
 
@@ -205,14 +197,7 @@ struct ThreadView: View {
                             .background(.regularMaterial)
                     }
                 }
-                .overlay {
-                    if Date.isChristmas() {
-                        SpriteView(scene: scene, options: [.allowsTransparency])
-                            .ignoresSafeArea()
-                            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                            .disabled(true)
-                    }
-                }
+                .seasonalSnow()
                 .fullScreenCover(
                     isPresented: $presentationState.presentingGallery,
                     onDismiss: {
